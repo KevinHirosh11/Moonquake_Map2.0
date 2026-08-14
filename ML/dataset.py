@@ -1,12 +1,45 @@
 import numpy as np
 import scipy.signal as signal
 import torch
+import os
 from torch.utils.data import Dataset
+
+try:
+    import obspy
+    from obspy import UTCDateTime
+    OBSPY_AVAILABLE = True
+except ImportError:
+    OBSPY_AVAILABLE = False
 
 # Event categories based on Apollo Passive Seismic Experiment specs
 CLASSES = ["Deep Moonquake", "Shallow Moonquake", "Impact", "Thermal Moonquake"]
 CLASS_TO_IDX = {c: i for i, c in enumerate(CLASSES)}
 IDX_TO_CLASS = {i: c for i, c in enumerate(CLASSES)}
+
+def load_real_lunar_seismic_trace(file_path: str, event_time_str: str = None, duration: float = 120.0, freqmin: float = 0.5, freqmax: float = 4.0):
+    """
+    Reads real Apollo seismic continuous binary data (MiniSEED / SAC) using ObsPy,
+    applies bandpass noise filtering, and slices a time window around the seismic event.
+    """
+    if not OBSPY_AVAILABLE:
+        raise ImportError("ObsPy is required to load real MiniSEED/SAC files. Install via 'pip install obspy'.")
+
+    st = obspy.read(file_path)
+    tr = st[0] # Select first channel trace
+    
+    # Apply bandpass filter to attenuate lunar background noise
+    tr.filter('bandpass', freqmin=freqmin, freqmax=freqmax, corners=4, zerophase=True)
+    
+    if event_time_str:
+        event_time = UTCDateTime(event_time_str)
+        sliced_tr = tr.slice(starttime=event_time - 10.0, endtime=event_time + (duration - 10.0))
+        waveform = sliced_tr.data
+        sample_rate = sliced_tr.stats.sampling_rate
+    else:
+        waveform = tr.data[:int(tr.stats.sampling_rate * duration)]
+        sample_rate = tr.stats.sampling_rate
+        
+    return waveform, sample_rate
 
 def generate_synthetic_lunar_seismic_event(event_type: str, sample_rate: float = 6.6252, duration: float = 120.0):
     """
@@ -70,20 +103,36 @@ def signal_to_spectrogram(waveform: np.ndarray, sample_rate: float = 6.6252, npe
     return Sxx_norm
 
 class LunarSeismicDataset(Dataset):
-    def __init__(self, num_samples_per_class: int = 250, sample_rate: float = 6.6252, duration: float = 120.0):
+    def __init__(self, catalog_df=None, mseed_dir: str = None, num_samples_per_class: int = 250, sample_rate: float = 6.6252, duration: float = 120.0):
         self.data = []
         self.labels = []
         
-        for cls_name in CLASSES:
-            cls_idx = CLASS_TO_IDX[cls_name]
-            for _ in range(num_samples_per_class):
-                wf = generate_synthetic_lunar_seismic_event(cls_name, sample_rate=sample_rate, duration=duration)
-                spec = signal_to_spectrogram(wf, sample_rate=sample_rate)
-                
-                # Reshape to (1, Freq, Time) for 2D Conv PyTorch channel
-                spec_tensor = torch.tensor(spec, dtype=torch.float32).unsqueeze(0)
-                self.data.append(spec_tensor)
-                self.labels.append(cls_idx)
+        # If catalog dataframe and mseed directory are provided, load REAL data using ObsPy
+        if catalog_df is not None and mseed_dir is not None and OBSPY_AVAILABLE:
+            print(f"📡 Loading real Apollo seismic files via ObsPy from {mseed_dir}...")
+            for idx, row in catalog_df.iterrows():
+                file_path = os.path.join(mseed_dir, row['file_name'])
+                if os.path.exists(file_path) and row['event_type'] in CLASS_TO_IDX:
+                    try:
+                        wf, sr = load_real_lunar_seismic_trace(file_path, event_time_str=row.get('time'), duration=duration)
+                        spec = signal_to_spectrogram(wf, sample_rate=sr)
+                        spec_tensor = torch.tensor(spec, dtype=torch.float32).unsqueeze(0)
+                        self.data.append(spec_tensor)
+                        self.labels.append(CLASS_TO_IDX[row['event_type']])
+                    except Exception as e:
+                        print(f"Skipping {row['file_name']} due to error: {e}")
+        else:
+            if catalog_df is not None or mseed_dir is not None:
+                print("⚠️ ObsPy or real data paths not found. Falling back to synthetic Apollo seismic signal generation...")
+            # Fallback / Default: Synthetic Apollo seismic generator
+            for cls_name in CLASSES:
+                cls_idx = CLASS_TO_IDX[cls_name]
+                for _ in range(num_samples_per_class):
+                    wf = generate_synthetic_lunar_seismic_event(cls_name, sample_rate=sample_rate, duration=duration)
+                    spec = signal_to_spectrogram(wf, sample_rate=sample_rate)
+                    spec_tensor = torch.tensor(spec, dtype=torch.float32).unsqueeze(0)
+                    self.data.append(spec_tensor)
+                    self.labels.append(cls_idx)
 
     def __len__(self):
         return len(self.labels)
