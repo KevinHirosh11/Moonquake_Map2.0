@@ -123,7 +123,7 @@ class LunarSeismicDataset(Dataset):
                         print(f"Skipping {row['file_name']} due to error: {e}")
         else:
             if catalog_df is not None or mseed_dir is not None:
-                print("⚠️ ObsPy or real data paths not found. Falling back to synthetic Apollo seismic signal generation...")
+                print("ObsPy or real data paths not found. Falling back to synthetic Apollo seismic signal generation...")
             # Fallback / Default: Synthetic Apollo seismic generator
             for cls_name in CLASSES:
                 cls_idx = CLASS_TO_IDX[cls_name]
