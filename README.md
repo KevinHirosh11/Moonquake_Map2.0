@@ -26,12 +26,22 @@ An interactive 3D digital moon globe built for the **NASA Space Apps Challenge (
 Moonquake_Map2.0/
 │
 ├── index.html                    # Main HTML UI with NASA Space Apps overlay & legend
-├── app.js                        # Three.js scene setup, WebGL renderer, and raycasting logic
 ├── main.py                       # FastAPI backend serving Apollo sites and seismic endpoints
 ├── clean_data.py                 # Data engineering script for parsing & merging NASA catalogs
 ├── cleaned_moonquakes_master.csv # Processed master dataset ready for database ingestion
 ├── .env.example                  # Template for Supabase URL and API key configuration
 ├── README.md                     # Project documentation
+│
+├── js/                           # Frontend logic, split into small modules
+│   ├── app.js                    # Entry point — starts everything, loads data in order
+│   ├── scene.js                  # Three.js scene, camera, renderer, lights, starfield
+│   ├── moon.js                   # Loads the Moon 3D model
+│   ├── api.js                    # Fetches data from the FastAPI backend
+│   ├── markers.js                # Creates Apollo & moonquake markers/rings
+│   ├── layers.js                 # Show/hide checkboxes for each marker layer
+│   ├── interaction.js            # Handles clicking on markers
+│   ├── panel.js                  # Shows the popup info card
+│   └── animation.js              # Runs the render/animation loop
 │
 └── models/
     └── moon.glb                  # 3D Lunar Mesh model
