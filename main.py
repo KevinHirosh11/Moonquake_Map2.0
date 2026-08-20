@@ -32,6 +32,7 @@ app = FastAPI(
 
 
 app.mount("/models", StaticFiles(directory="models"), name="models")
+app.mount("/js", StaticFiles(directory="js"), name="js")
 
 
 @app.get("/")
@@ -41,7 +42,7 @@ def serve_frontend():
 
 @app.get("/app.js")
 def serve_app():
-    return FileResponse("app.js", media_type="text/javascript")
+    return FileResponse("/app.js", media_type="text/javascript")
 
 
 
@@ -114,6 +115,5 @@ def get_moonquakes():
         )
 
     quakes = response.data
-    print(f"Loaded {len(quakes)} moonquake events from Supabase")
 
     return quakes
