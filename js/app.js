@@ -12,6 +12,11 @@ async function init() {
   initInteraction();
   startAnimationLoop();
 
+  document.getElementById('btn-detect').addEventListener('click', async () => {
+    console.log("Detecting asteroids...");
+    // Future logic: fetch data and map to 3D space
+  });
+
   let moonRadius;
 
   try {
