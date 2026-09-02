@@ -85,7 +85,8 @@ export async function detectAsteroids(moonRadius) {
             
             if (!isNaN(x_km) && !isNaN(y_km) && !isNaN(z_km)) {
               // Scale km to Three.js units (moon radius = 1737.4 km)
-              const scale = moonRadius / 1737.4; 
+              // Multiply by 0.001 to artificially bring them 1000x closer so they fit perfectly on the screen!
+              const scale = (moonRadius / 1737.4) * 0.001; 
               points.push(new THREE.Vector3(x_km * scale, y_km * scale, z_km * scale));
             }
           });
@@ -94,15 +95,15 @@ export async function detectAsteroids(moonRadius) {
             // Create a smooth curve through the points
             const curve = new THREE.CatmullRomCurve3(points);
             
-            // Draw the pathway line
+            // Draw the pathway line (Bright cyan so it's very visible)
             const pathGeom = new THREE.BufferGeometry().setFromPoints(curve.getPoints(100));
-            const pathMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 });
+            const pathMat = new THREE.LineBasicMaterial({ color: 0x00ffcc, transparent: true, opacity: 0.6 });
             const pathLine = new THREE.Line(pathGeom, pathMat);
             asteroidsGroup.add(pathLine);
             
-            // Create the asteroid object
-            const astGeom = new THREE.SphereGeometry(moonRadius * 0.05, 16, 16);
-            const astMat = new THREE.MeshBasicMaterial({ color: 0xff3333 });
+            // Create the asteroid object (Make it bigger so it's visible)
+            const astGeom = new THREE.SphereGeometry(moonRadius * 0.08, 16, 16);
+            const astMat = new THREE.MeshBasicMaterial({ color: 0xff9f43 }); // Orange/Yellow
             const asteroidMesh = new THREE.Mesh(astGeom, astMat);
             
             // Set arbitrary user data for clicking (optional)
