@@ -20,8 +20,27 @@ export function updateAsteroids() {
 }
 
 export async function detectAsteroids(moonRadius) {
-  console.log("Fetching Near-Earth Objects from NASA NeoWs / SBDB CAD API...");
   const btn = document.getElementById('btn-detect');
+  
+  // Toggle OFF if currently visible
+  if (asteroidsGroup.visible && animationMeshes.length > 0) {
+    asteroidsGroup.visible = false;
+    btn.textContent = "Show Asteroids";
+    btn.style.background = "#00ffcc";
+    document.getElementById('time-control').style.display = 'none';
+    return;
+  }
+  
+  // Toggle ON if previously fetched and hidden
+  if (!asteroidsGroup.visible && animationMeshes.length > 0) {
+    asteroidsGroup.visible = true;
+    btn.textContent = `Hide Asteroids (${animationMeshes.length} found)`;
+    btn.style.background = "#00ffcc";
+    document.getElementById('time-control').style.display = 'block';
+    return;
+  }
+
+  console.log("Fetching Near-Earth Objects from NASA NeoWs / SBDB CAD API...");
   btn.textContent = "Scanning...";
   btn.style.background = "#ff9f43";
   
@@ -120,8 +139,9 @@ export async function detectAsteroids(moonRadius) {
     }
     
     console.log(`Successfully mapped ${count} asteroids.`);
-    btn.textContent = `Detect Asteroids (${count} found)`;
+    btn.textContent = `Hide Asteroids (${count} found)`;
     btn.style.background = "#00ffcc";
+    asteroidsGroup.visible = true;
     
     // Unhide the time slider control
     document.getElementById('time-control').style.display = 'block';
