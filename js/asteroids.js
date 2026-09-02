@@ -5,16 +5,16 @@ let asteroidsGroup = new THREE.Group();
 scene.add(asteroidsGroup);
 let animationMeshes = [];
 
-// This will be called from the animation loop if we export an update function
+// This will be called from the animation loop
 export function updateAsteroids() {
-  const time = Date.now() * 0.001; // seconds
+  const slider = document.getElementById('time-slider');
+  if (!slider) return;
+  
+  // t goes from 0 (Start of pathway / Right Now) to 1 (End of pathway / +5 Days)
+  const t = parseFloat(slider.value);
   
   animationMeshes.forEach(item => {
-    // move asteroid along the curve
-    const loopDuration = 10; // 10 seconds to complete the flyby
-    let t = (time % loopDuration) / loopDuration;
-    
-    // Get the point on the path (t goes from 0 to 1)
+    // Position the asteroid at the exact point in time on its path
     item.curve.getPoint(t, item.mesh.position);
   });
 }
@@ -122,6 +122,9 @@ export async function detectAsteroids(moonRadius) {
     console.log(`Successfully mapped ${count} asteroids.`);
     btn.textContent = `Detect Asteroids (${count} found)`;
     btn.style.background = "#00ffcc";
+    
+    // Unhide the time slider control
+    document.getElementById('time-control').style.display = 'block';
     
   } catch (err) {
     console.error("Asteroid detection failed:", err);
