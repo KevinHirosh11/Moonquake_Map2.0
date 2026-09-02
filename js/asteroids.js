@@ -10,7 +10,7 @@ export function updateAsteroids() {
   const slider = document.getElementById('time-slider');
   if (!slider) return;
   
-  // t goes from 0 (Start of pathway / Right Now) to 1 (End of pathway / +5 Days)
+  // t goes from 0 (Start of pathway / Right Now) to 1 (End of pathway / +30 Days)
   const t = parseFloat(slider.value);
   
   animationMeshes.forEach(item => {
@@ -49,7 +49,7 @@ export async function detectAsteroids(moonRadius) {
     
     const today = new Date();
     const future = new Date(today);
-    future.setDate(future.getDate() + 5); 
+    future.setDate(future.getDate() + 30); 
     
     const startStr = today.toISOString().split('T')[0];
     const stopStr = future.toISOString().split('T')[0];
@@ -96,7 +96,7 @@ export async function detectAsteroids(moonRadius) {
             const curve = new THREE.CatmullRomCurve3(points);
             
             // Draw the pathway line (Bright cyan so it's very visible)
-            const pathGeom = new THREE.BufferGeometry().setFromPoints(curve.getPoints(100));
+            const pathGeom = new THREE.BufferGeometry().setFromPoints(curve.getPoints(300));
             const pathMat = new THREE.LineBasicMaterial({ color: 0x00ffcc, transparent: true, opacity: 0.6 });
             const pathLine = new THREE.Line(pathGeom, pathMat);
             asteroidsGroup.add(pathLine);
