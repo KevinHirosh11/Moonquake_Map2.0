@@ -38,8 +38,10 @@ export async function detectAsteroids(moonRadius) {
       return;
     }
     
-    // Clear previous
-    asteroidsGroup.clear();
+    // Clear previous safely
+    while (asteroidsGroup.children.length > 0) { 
+      asteroidsGroup.remove(asteroidsGroup.children[0]); 
+    }
     animationMeshes = [];
 
     // Take top 5 to avoid overwhelming the Horizons API or the scene
@@ -58,10 +60,12 @@ export async function detectAsteroids(moonRadius) {
       const des = ast[0]; // e.g. "2024 PT5"
       console.log(`Fetching 3D trajectory for ${des}...`);
       
-      // 2. Fetch Exact 3D Path from JPL Horizons
+      // 2. Fetch Exact 3D Path from JPL Horizons - Must encode spaces!
+      const encodedDes = encodeURIComponent(`'${des}'`);
+      
       const horizonsUrl = `https://ssd.jpl.nasa.gov/api/horizons.api` + 
         `?format=json` +
-        `&COMMAND='${des}'` + 
+        `&COMMAND=${encodedDes}` + 
         `&CENTER='@301'` + 
         `&MAKE_EPHEM='YES'` + 
         `&EPHEM_TYPE='VECTORS'` + 
@@ -130,7 +134,7 @@ export async function detectAsteroids(moonRadius) {
     
   } catch (err) {
     console.error("Asteroid detection failed:", err);
-    btn.textContent = "Detection Failed";
+    btn.textContent = "Error: " + err.message.substring(0, 20);
     btn.style.background = "#ff3333";
   }
 }
