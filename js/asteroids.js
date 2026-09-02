@@ -146,10 +146,10 @@ export async function detectAsteroids(moonRadius) {
             const astMat = new THREE.MeshBasicMaterial({ color: 0xff9f43 }); // Orange/Yellow
             const asteroidMesh = new THREE.Mesh(astGeom, astMat);
             
-            // Make the popup dynamic to show real-time distance
+            // Make the popup dynamic to show real-time distance using a getter
             asteroidMesh.userData = { 
               title: `Asteroid ${des}`, 
-              details: () => {
+              get details() {
                 const slider = document.getElementById('time-slider');
                 const t = slider ? parseFloat(slider.value) : 0;
                 const days = Math.round(t * 30);
