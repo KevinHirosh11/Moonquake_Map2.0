@@ -96,7 +96,8 @@ export async function detectAsteroids(moonRadius) {
     
     let count = 0;
 
-    for (const ast of topAsteroids) {
+    // Fetch all 5 trajectories in parallel for blazing fast performance!
+    await Promise.all(topAsteroids.map(async (ast) => {
       const des = ast[0]; // e.g. "2024 PT5"
       console.log(`Fetching 3D trajectory for ${des}...`);
       
@@ -146,6 +147,10 @@ export async function detectAsteroids(moonRadius) {
             const astMat = new THREE.MeshBasicMaterial({ color: 0xff9f43 }); // Orange/Yellow
             const asteroidMesh = new THREE.Mesh(astGeom, astMat);
             
+            // Add a dynamic glow effect so it illuminates the Moon as it flies past!
+            const glowLight = new THREE.PointLight(0xff9f43, 2, 5); // Color, Intensity, Distance
+            asteroidMesh.add(glowLight);
+            
             // Make the popup dynamic to show real-time distance using a getter
             asteroidMesh.userData = { 
               title: `Asteroid ${des}`, 
@@ -172,7 +177,7 @@ export async function detectAsteroids(moonRadius) {
       } catch (err) {
         console.warn(`Failed to fetch Horizons data for ${des}:`, err);
       }
-    }
+    }));
     
     console.log(`Successfully mapped ${count} asteroids.`);
     btn.textContent = `Hide Asteroids (${count} found)`;
