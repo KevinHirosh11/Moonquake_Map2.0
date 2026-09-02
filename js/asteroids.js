@@ -5,10 +5,30 @@ let asteroidsGroup = new THREE.Group();
 scene.add(asteroidsGroup);
 let animationMeshes = [];
 
+let isPlaying = false;
+
+// Setup play button listener once this module is loaded
+const playBtn = document.getElementById('btn-play');
+if (playBtn) {
+  playBtn.addEventListener('click', () => {
+    isPlaying = !isPlaying;
+    playBtn.textContent = isPlaying ? "⏸ Pause" : "▶ Auto-Play";
+    playBtn.style.background = isPlaying ? "#475569" : "#334155";
+  });
+}
+
 // This will be called from the animation loop
 export function updateAsteroids() {
   const slider = document.getElementById('time-slider');
   if (!slider) return;
+  
+  // If auto-playing, advance the slider automatically
+  if (isPlaying) {
+    let val = parseFloat(slider.value);
+    val += 0.0015; // Animation speed
+    if (val > 1) val = 0; // Loop back to start when reaching 30 days
+    slider.value = val;
+  }
   
   // t goes from 0 (Start of pathway / Right Now) to 1 (End of pathway / +30 Days)
   const t = parseFloat(slider.value);
