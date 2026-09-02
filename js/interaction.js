@@ -17,7 +17,11 @@ export function initInteraction() {
 
     if (intersects.length > 0) {
       const clickedObject = intersects[0].object;
-      showPopup(clickedObject.userData.title, clickedObject.userData.details);
+      let details = clickedObject.userData.details;
+      if (typeof details === 'function') {
+        details = details();
+      }
+      showPopup(clickedObject.userData.title, details);
     }
   });
 }

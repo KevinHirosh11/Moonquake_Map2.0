@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { scene } from './scene.js';
+import { clickableObjects } from './markers.js';
 
 let asteroidsGroup = new THREE.Group();
 scene.add(asteroidsGroup);
@@ -145,11 +146,26 @@ export async function detectAsteroids(moonRadius) {
             const astMat = new THREE.MeshBasicMaterial({ color: 0xff9f43 }); // Orange/Yellow
             const asteroidMesh = new THREE.Mesh(astGeom, astMat);
             
-            // Set arbitrary user data for clicking (optional)
-            asteroidMesh.userData = { title: `Asteroid ${des}`, details: 'Passing near Earth/Moon system.' };
+            // Make the popup dynamic to show real-time distance
+            asteroidMesh.userData = { 
+              title: `Asteroid ${des}`, 
+              details: () => {
+                const slider = document.getElementById('time-slider');
+                const t = slider ? parseFloat(slider.value) : 0;
+                const days = Math.round(t * 30);
+                
+                // Calculate exact distance based on current 3D position
+                const scale = (moonRadius / 1737.4) * 0.001; 
+                const distKm = asteroidMesh.position.length() / scale;
+                const distLd = (distKm / 384400).toFixed(2);
+                
+                return `<b>Time:</b> +${days} days from now<br><b>Distance to Moon:</b> ${distLd} Lunar Distances (${Math.round(distKm).toLocaleString()} km)<br><b>Speed:</b> ~${parseFloat(ast[7]).toFixed(2)} km/s<br><br><i>Data provided by NASA JPL Horizons API.</i>`;
+              }
+            };
             
             asteroidsGroup.add(asteroidMesh);
             animationMeshes.push({ mesh: asteroidMesh, curve: curve });
+            clickableObjects.push(asteroidMesh);
             count++;
           }
         }
