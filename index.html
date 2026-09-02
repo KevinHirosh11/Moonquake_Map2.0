@@ -344,6 +344,21 @@
       <span class="filter-dot impact"></span>
     </label>
 
+    <button id="btn-detect" style="margin-top: 15px; padding: 10px; width: 100%; background: #00ffcc; color: #030712; border: none; border-radius: 9px; cursor: pointer; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; transition: background 0.2s ease;">
+      Detect Asteroids
+    </button>
+
+    <div id="time-control" style="display: none; margin-top: 15px;">
+      <label for="time-slider" style="font-size: 10px; color: #94a3b8; display: flex; justify-content: space-between; text-transform: uppercase; font-weight: bold;">
+        <span>Now</span>
+        <span>+30 Days</span>
+      </label>
+      <input type="range" id="time-slider" min="0" max="1" step="0.001" value="0" style="width: 100%; margin-top: 8px; cursor: pointer;">
+      <button id="btn-play" style="margin-top: 10px; padding: 6px; width: 100%; background: #334155; color: #e2e8f0; border: none; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; transition: background 0.2s ease;">
+        ▶ Auto-Play
+      </button>
+    </div>
+
   </div>
 
 </div>

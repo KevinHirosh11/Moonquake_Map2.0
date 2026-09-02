@@ -12,6 +12,15 @@ async function init() {
   initInteraction();
   startAnimationLoop();
 
+  document.getElementById('btn-detect').addEventListener('click', async () => {
+    if (moonRadius) {
+      const { detectAsteroids } = await import('./asteroids.js');
+      detectAsteroids(moonRadius);
+    } else {
+      console.warn("Moon not loaded yet.");
+    }
+  });
+
   let moonRadius;
 
   try {

@@ -1,5 +1,6 @@
 import { scene, camera, renderer, controls } from './scene.js';
 import { pulseRings } from './markers.js';
+import { updateAsteroids } from './asteroids.js';
 
 function updatePulseRings() {
   pulseRings.forEach((pulse) => {
@@ -25,6 +26,7 @@ export function startAnimationLoop() {
     requestAnimationFrame(animate);
 
     updatePulseRings();
+    updateAsteroids();
     controls.update();
     renderer.render(scene, camera);
   }
