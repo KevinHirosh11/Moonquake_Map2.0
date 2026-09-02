@@ -26,8 +26,8 @@ export async function detectAsteroids(moonRadius) {
   btn.style.background = "#ff9f43";
   
   try {
-    // 1. Fetch objects within 15 Lunar Distances
-    const cadUrl = 'https://ssd-api.jpl.nasa.gov/cad.api?dist-max=15LD&date-min=now';
+    // 1. Fetch objects within 15 Lunar Distances (Via local proxy)
+    const cadUrl = '/api/nasa/cad';
     const response = await fetch(cadUrl);
     const cadData = await response.json();
     
@@ -60,19 +60,9 @@ export async function detectAsteroids(moonRadius) {
       const des = ast[0]; // e.g. "2024 PT5"
       console.log(`Fetching 3D trajectory for ${des}...`);
       
-      // 2. Fetch Exact 3D Path from JPL Horizons - Must encode spaces!
-      const encodedDes = encodeURIComponent(`'${des}'`);
-      
-      const horizonsUrl = `https://ssd.jpl.nasa.gov/api/horizons.api` + 
-        `?format=json` +
-        `&COMMAND=${encodedDes}` + 
-        `&CENTER='@301'` + 
-        `&MAKE_EPHEM='YES'` + 
-        `&EPHEM_TYPE='VECTORS'` + 
-        `&START_TIME='${startStr}'` + 
-        `&STOP_TIME='${stopStr}'` + 
-        `&STEP_SIZE='2 h'` + 
-        `&CSV_FORMAT='YES'`;
+      // 2. Fetch Exact 3D Path from JPL Horizons via local proxy
+      const encodedDes = encodeURIComponent(des);
+      const horizonsUrl = `/api/nasa/horizons?des=${encodedDes}&start=${startStr}&stop=${stopStr}`;
 
       try {
         const hResponse = await fetch(horizonsUrl);

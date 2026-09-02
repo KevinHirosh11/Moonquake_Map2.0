@@ -1,4 +1,7 @@
 import os
+import json
+import urllib.request
+import urllib.parse
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -117,3 +120,23 @@ def get_moonquakes():
     quakes = response.data
 
     return quakes
+@app.get("/api/nasa/cad")
+def get_nasa_cad():
+    url = "https://ssd-api.jpl.nasa.gov/cad.api?dist-max=15LD&date-min=now"
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    try:
+        with urllib.request.urlopen(req) as response:
+            return json.loads(response.read().decode())
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
+@app.get("/api/nasa/horizons")
+def get_nasa_horizons(des: str, start: str, stop: str):
+    encoded_des = urllib.parse.quote(f"'{des}'")
+    url = f"https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND={encoded_des}&CENTER='@301'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'&START_TIME='{start}'&STOP_TIME='{stop}'&STEP_SIZE='2%20h'&CSV_FORMAT='YES'"
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    try:
+        with urllib.request.urlopen(req) as response:
+            return json.loads(response.read().decode())
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e))
